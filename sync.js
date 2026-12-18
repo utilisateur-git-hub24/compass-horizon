@@ -69,7 +69,7 @@ async function login(email,password,signup){
 async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch{}setMeta(null);status='';render();msg(t('Déconnecté. Tes données restent sur cet appareil.'))}
 async function forgot(email){
   if(!email)return msg(t('Saisis d’abord ton e-mail.'));
-  try{await api('/auth/v1/recover?redirect_to='+encodeURIComponent(appUrl()),{method:'POST',body:JSON.stringify({email})},false)}catch{}
+  try{await api('/auth/v1/recover?redirect_to='+encodeURIComponent(appUrl()),{method:'POST',body:JSON.stringify({email})},false)}catch(e){if(e.status===429)return msg(t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'));return msg(t('Échec : {0}',e.message))}
   msg(t('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé.'))}
 
 // Retour depuis un lien reçu par e-mail : #access_token=…&type=recovery|signup
@@ -97,7 +97,7 @@ function card(){
   return `<div class="card" id="syncCard"><h2>${t('Compte & synchronisation ☁')}</h2><p class="muted">${esc(t('Connecté : {0}',m.email))}<br>${esc(t('Dernière synchro : {0}',m.last||t('jamais')))}${m.dirty?t(' · modifications en attente'):''}</p>${st}<div class="actions"><button class="btn" id="syncNow"${CK?'':' disabled'}>${t('⟳ Synchroniser maintenant')}</button><button class="btn alt" id="syncOut">${t('Se déconnecter')}</button></div></div>`}
 function refreshCard(){if(page==='settings'&&!LOCKED)render()}
 function bind(){
-  let f=$('#syncF');if(f){let mode='in';f.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode=b.dataset.mode);f.onsubmit=async e=>{e.preventDefault();try{await login($('#se').value.trim(),$('#sp').value,mode==='up')}catch(x){msg(t('Connexion impossible : {0}',x.message))}}}
+  let f=$('#syncF');if(f){let mode='in';f.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode=b.dataset.mode);f.onsubmit=async e=>{e.preventDefault();try{await login($('#se').value.trim(),$('#sp').value,mode==='up')}catch(x){msg(x.status===429?t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'):t('Connexion impossible : {0}',x.message))}}}
   if($('#forgot'))$('#forgot').onclick=e=>{e.preventDefault();forgot($('#se').value.trim())};
   if($('#syncNow'))$('#syncNow').onclick=()=>pull();
   if($('#syncOut'))$('#syncOut').onclick=()=>{if(confirm(t('Se déconnecter ? Les données restent sur cet appareil.')))logout()}}

@@ -1,4 +1,4 @@
-const C='compass-horizon-v6',A=['./','./index.html','./styles.css','./i18n.js','./config.js','./app.js','./sync.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png'];
+const C='compass-horizon-v7',A=['./','./index.html','./styles.css','./i18n.js','./config.js','./app.js','./sync.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));
 // Seuls les fichiers de l'appli (même origine) passent par le cache : les appels au serveur de synchronisation vont toujours sur le réseau.
