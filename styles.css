@@ -1,3 +1,4 @@
+@font-face{font-family:'Allison';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/allison.woff2) format('woff2')}
 /* latin-ext */
 @font-face {
   font-family: 'Cinzel';
@@ -48,3 +49,5 @@ body.has-bg .card,body.has-bg .hero{background:rgba(23,29,50,var(--cardop,.8));b
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 body.gate aside,body.gate #menu,body.gate footer,body.gate header #date{display:none}.gate-wrap{max-width:540px;margin:20px auto;text-align:center}.gate-wrap .card{text-align:left}.gate-logo{width:170px;margin-bottom:8px}.gate-wrap .lang-mini{margin-bottom:12px}
 body.gate #bgLayer{left:0}
+
+.slogan{font-family:"Allison",cursive!important;font-weight:400!important;font-size:52px;line-height:1.1;color:#f5d04c;margin:0 0 18px;text-shadow:0 2px 10px #0008}@media(max-width:620px){.slogan{font-size:34px}}
