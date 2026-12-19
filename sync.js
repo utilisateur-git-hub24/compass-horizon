@@ -85,15 +85,15 @@ async function fromEmailLink(){
   history.replaceState(null,'',appUrl());
   let j={access_token:at,refresh_token:h.get('refresh_token'),expires_in:h.get('expires_in')};
   try{j.user=await api('/auth/v1/user',{},false,at)}catch{return msg(t('Le lien a expiré ou a déjà servi : redemande « Mot de passe oublié ».'))}
-  if(h.get('type')==='recovery'){recovery=j;return showRecovery()}
+  if(h.get('type')==='recovery'||h.get('type')==='invite'){recovery=j;return showRecovery(h.get('type')==='invite')}
   if(h.get('type')==='email_change'&&on()){keepSession(j);status='';refreshCard();return msg(t('Adresse e-mail modifiée : {0}',j.user.email))}
   await afterLogin(j,'Adresse e-mail confirmée, tu es connecté.')}
-function showRecovery(){
-  let o=document.createElement('div');o.id='overlay';o.innerHTML=`<div class="card lock"><h2>🔑 ${t('Choisis un nouveau mot de passe')}</h2><p class="muted">${esc(t('Pour le compte {0}. Ton code de protection, lui, ne change pas.',recovery.user.email))}</p><form class="fields" id="recF"><div class="field full"><label>${t('Nouveau mot de passe (8 caractères minimum)')}</label>${pw('rp1','minlength="8" required autocomplete="new-password"')}</div><div class="field full"><label>${t('Confirmer')}</label>${pw('rp2','minlength="8" required autocomplete="new-password"')}</div><div class="field full actions"><button class="btn">${t('Enregistrer')}</button><button type="button" class="btn alt" id="recX">${t('Annuler')}</button></div></form></div>`;
+function showRecovery(invite){
+  let o=document.createElement('div');o.id='overlay';o.innerHTML=`<div class="card lock"><h2>${invite?'👋 '+t('Bienvenue ! Choisis ton mot de passe'):'🔑 '+t('Choisis un nouveau mot de passe')}</h2><p class="muted">${esc(t('Pour le compte {0}. Ton code de protection, lui, ne change pas.',recovery.user.email))}</p><form class="fields" id="recF"><div class="field full"><label>${t('Nouveau mot de passe (8 caractères minimum)')}</label>${pw('rp1','minlength="8" required autocomplete="new-password"')}</div><div class="field full"><label>${t('Confirmer')}</label>${pw('rp2','minlength="8" required autocomplete="new-password"')}</div><div class="field full actions"><button class="btn">${t('Enregistrer')}</button><button type="button" class="btn alt" id="recX">${t('Annuler')}</button></div></form></div>`;
   document.body.appendChild(o);
   $('#recX').onclick=()=>{o.remove();recovery=null};
   $('#recF').onsubmit=async e=>{e.preventDefault();if($('#rp1').value!==$('#rp2').value)return msg(t('Les deux mots de passe ne correspondent pas.'));
-    try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('#rp1').value})},false,recovery.access_token);o.remove();let j=recovery;recovery=null;await afterLogin(j,'Mot de passe modifié, tu es connecté.')}
+    try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('#rp1').value})},false,recovery.access_token);o.remove();let j=recovery;recovery=null;await afterLogin(j,invite?'Bienvenue ! Ton compte est prêt.':'Mot de passe modifié, tu es connecté.')}
     catch(x){msg(t('Échec : {0}',x.message))}}}
 
 function card(){
