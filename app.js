@@ -50,7 +50,7 @@ function dn(d){if(d===D[2])return t(kidsLabel());if(d===D[1]&&fam().rel==='singl
 function total(){let f=fam();return f.kskip&&!f.girls&&!f.boys&&!rated(D[2])?13:14}
 function kidsCard(){let f=fam(),ch=(k,l)=>`<button type="button" class="chip${f.rel===k?' on':''}" data-rel="${k}">${t(l)}</button>`,
   ct=(k,l,ic)=>`<div class="count"><span>${ic} ${t(l)}</span><button type="button" class="btn alt sm" data-cnt="${k}:-1"${(f[k]||0)?'':' disabled'}>−</button><b>${f[k]||0}</b><button type="button" class="btn alt sm" data-cnt="${k}:1">+</button></div>`,
-  pic='🧑'+(f.rel==='couple'?'❤️🧑':'')+'👧'.repeat(f.girls||0)+'👦'.repeat(f.boys||0)+(f.soon?'🍼':'');
+  pic='👤'+(f.rel==='couple'?'❤️👤':'')+'👧'.repeat(f.girls||0)+'👦'.repeat(f.boys||0)+(f.soon?'🍼':'');
   return `<div class="card kids"><div class="head"><b>${t('Ta situation')}</b><span class="family" title="${t('Ta famille')}">${pic}</span></div><p class="muted small">${t('Quelques cases pour adapter ton audit. Rien n’est obligatoire, et tu peux changer à tout moment.')}</p>
   <div class="kidrow"><span class="lbl">${t('En couple ?')}</span>${ch('single','Célibataire')}${ch('couple','En relation')}${ch('skip','Je préfère ne pas répondre')}</div>
   <div class="kidrow"><span class="lbl">${t('Enfants')}</span>${ct('girls','Filles','👧')}${ct('boys','Garçons','👦')}<label class="chk"><input type="checkbox" data-flag="soon"${f.soon?' checked':''}> ${t('Un enfant en route')}</label><label class="chk"><input type="checkbox" data-flag="kskip"${f.kskip?' checked':''}> ${t('Je préfère ne pas répondre')}</label></div>
