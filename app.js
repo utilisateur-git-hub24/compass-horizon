@@ -48,11 +48,11 @@ function kidsLabel(){let f=fam(),g=f.girls||0,b=f.boys||0;
 function dn(d){if(d===D[2])return t(kidsLabel());if(d===D[1]&&fam().rel==='single')return t('Vie amoureuse & relations');return t(d)}
 // Sans réponse sur les enfants, le domaine 3 est facultatif : il ne compte dans le total que s'il est évalué.
 function total(){let f=fam();return f.kskip&&!f.girls&&!f.boys&&!rated(D[2])?13:14}
-function kidsCard(){let f=fam(),ch=(k,l)=>`<button type="button" class="chip${f.rel===k?' on':''}" data-rel="${k}">${t(l)}</button>`,
+function kidsCard(){let f=fam(),chs=(k,l)=>`<button type="button" class="chip${f.sex===k?' on':''}" data-sex="${k}">${t(l)}</button>`,ch=(k,l)=>`<button type="button" class="chip${f.rel===k?' on':''}" data-rel="${k}">${t(l)}</button>`,
   ct=(k,l,ic)=>`<div class="count"><span>${ic} ${t(l)}</span><button type="button" class="btn alt sm" data-cnt="${k}:-1"${(f[k]||0)?'':' disabled'}>−</button><b>${f[k]||0}</b><button type="button" class="btn alt sm" data-cnt="${k}:1">+</button></div>`,
-  pic='👤'+(f.rel==='couple'?'❤️👤':'')+'👧'.repeat(f.girls||0)+'👦'.repeat(f.boys||0)+(f.soon?'🍼':'');
+  me={m:'👱🏼‍♂️',f:'👱🏼‍♀️'}[f.sex]||'👤',pic=me+(f.rel==='couple'?'❤️👤':'')+'👧'.repeat(f.girls||0)+'👦'.repeat(f.boys||0)+(f.soon?'🍼':'');
   return `<div class="card kids"><div class="head"><b>${t('Ta situation')}</b><span class="family" title="${t('Ta famille')}">${pic}</span></div><p class="muted small">${t('Quelques cases pour adapter ton audit. Rien n’est obligatoire, et tu peux changer à tout moment.')}</p>
-  <div class="kidrow"><span class="lbl">${t('En couple ?')}</span>${ch('single','Célibataire')}${ch('couple','En relation')}${ch('skip','Je préfère ne pas répondre')}</div>
+  <div class="kidrow"><span class="lbl">${t('Tu es')}</span>${chs('m','Un homme')}${chs('f','Une femme')}${chs('x','Je préfère ne pas répondre')}</div><div class="kidrow"><span class="lbl">${t('En couple ?')}</span>${ch('single','Célibataire')}${ch('couple','En relation')}${ch('skip','Je préfère ne pas répondre')}</div>
   <div class="kidrow"><span class="lbl">${t('Enfants')}</span>${ct('girls','Filles','👧')}${ct('boys','Garçons','👦')}<label class="chk"><input type="checkbox" data-flag="soon"${f.soon?' checked':''}> ${t('Un enfant en route')}</label><label class="chk"><input type="checkbox" data-flag="kskip"${f.kskip?' checked':''}> ${t('Je préfère ne pas répondre')}</label></div>
   <div class="actions"><button class="btn sm" data-famok>${t('C’est bon')}</button></div></div>`}
 function setFam(ch){S.family={...fam(),...ch};delete S.kids;save();render()}
@@ -115,6 +115,7 @@ if(window.Sync)Sync.bind();
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));
 document.querySelectorAll('[data-toggle]').forEach(b=>b.onchange=()=>{let g=find('goals',b.dataset.toggle);if(g)g.done=b.checked;save();render()});
 document.querySelectorAll('[data-domain]').forEach(b=>b.onclick=()=>domainForm(+b.dataset.domain));
+document.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>setFam({sex:fam().sex===b.dataset.sex?undefined:b.dataset.sex}));
 document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>setFam({rel:fam().rel===b.dataset.rel?undefined:b.dataset.rel}));
 document.querySelectorAll('[data-cnt]').forEach(b=>b.onclick=()=>{let [k,d]=b.dataset.cnt.split(':');setFam({[k]:Math.max(0,Math.min(12,(fam()[k]||0)+ +d))})});
 document.querySelectorAll('[data-flag]').forEach(b=>b.onchange=()=>setFam({[b.dataset.flag]:b.checked}));
