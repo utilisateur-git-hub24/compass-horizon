@@ -14,3 +14,4 @@
 .fe.sm{width:18px;height:18px;vertical-align:-4px}
 .fe.pt{cursor:pointer;border-radius:50%}.fe.pt:hover{outline:2px solid #866df1}
 .brand .sanct{font-style:italic}
+header h2#title{font-size:26px;line-height:1.2}@media(max-width:620px){header h2#title{font-size:21px}}
