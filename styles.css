@@ -40,3 +40,4 @@ body,button,input,textarea,select,h1,h2,h3,b,strong,small{font-family:"Cinzel",G
 nav button{font-size:14px;white-space:nowrap;padding:12px 10px}.brand small,.privacy,footer{font-size:12px}
 main{background-size:cover;background-position:center;background-attachment:fixed}body.has-bg header{background:#101426}body.has-bg footer{background:#0b0e1bcc}.bgprev{height:180px;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line);margin:10px 0}label.btn{display:inline-block;cursor:pointer}
 body.has-bg .card,body.has-bg .hero{background:rgba(23,29,50,.8);backdrop-filter:blur(4px)}
+.bggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.bgth{position:relative;height:95px;border-radius:10px;background-size:cover;background-position:center;border:2px solid var(--line);cursor:pointer}.bgth.on{border-color:#866df1}.bgth button{position:absolute;top:5px;right:5px;padding:2px 7px}

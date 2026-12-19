@@ -56,19 +56,36 @@ function kidsCard(pg){let f=fam(),chs=(k,l)=>`<button type="button" class="chip$
   <div class="kidrow"><span class="lbl">${t('Enfants')}</span>${ct('girls','Filles','girl')}${ct('boys','Garçons','boy')}<label class="chk"><input type="checkbox" data-flag="soon"${f.soon?' checked':''}> ${t('Un enfant en route')}</label><label class="chk"><input type="checkbox" data-flag="kskip"${f.kskip?' checked':''}> ${t('Je préfère ne pas répondre')}</label></div>
   ${pg?'':`<div class="actions"><button class="btn sm" data-famok>${t('C’est bon')}</button></div>`}</div>`}
 function situation(){return `<div class="head"><div><h2>${t('Ma situation')}</h2><p>${t('Elle adapte les domaines de ton audit de vie. Modifiable à tout moment.')}</p></div></div>${kidsCard(true)}`}
-// Personnalisation : image d'arrière-plan de la zone de contenu (gardée sur cet appareil, hors synchronisation).
-const BGK='ch_bg',BGD='ch_bg_dim';
-function applyBg(){let m=document.querySelector('main'),u=localStorage.getItem(BGK),d=+(localStorage.getItem(BGD)??55)/100;
+// Personnalisation : images d'arrière-plan de la zone de contenu (gardées sur cet appareil, hors synchronisation).
+// Fonds par défaut de l'appli (fichiers du dossier bg/), utilisés tant que l'utilisateur n'a pas remplacé la liste.
+const DEFAULT_BGS=[];
+const BGL='ch_bgs',BGD='ch_bg_dim',BGI='ch_bg_i',BGR='ch_bg_rot';
+function bgList(){let l=null;try{l=JSON.parse(localStorage.getItem(BGL)||'null')}catch{}
+  if(!l&&localStorage.getItem('ch_bg')){l=[localStorage.getItem('ch_bg')];localStorage.removeItem('ch_bg');saveBgs(l)}
+  return l||DEFAULT_BGS.slice()}
+function saveBgs(l){localStorage.setItem(BGL,JSON.stringify(l))}
+let bgCur=null;
+function pickBg(){let l=bgList();if(!l.length)return bgCur=null;let i=+(localStorage.getItem(BGI)||0);
+  if(localStorage.getItem(BGR)!=='0'){i=(i+1)%l.length;localStorage.setItem(BGI,i)}bgCur=l[i%l.length]}
+function applyBg(){let m=document.querySelector('main'),u=bgCur,d=+(localStorage.getItem(BGD)??55)/100;
   document.body.classList.toggle('has-bg',!!u);m.style.backgroundImage=u?`linear-gradient(rgba(11,14,27,${d}),rgba(11,14,27,${d})),url(${u})`:''}
-function perso(){let u=localStorage.getItem(BGK),d=localStorage.getItem(BGD)??55;return `<div class="head"><div><h2>${t('Personnalisation')}</h2><p>${t('Choisis une image d’arrière-plan. Le bandeau du haut et le menu restent inchangés.')}</p></div></div>
-<div class="card"><h2>${t('Image d’arrière-plan')}</h2>${u?`<div class="bgprev" style="background-image:url(${u})"></div>`:`<p class="muted">${t('Aucune image pour l’instant.')}</p>`}
-<div class="actions"><label class="btn">${t(u?'Changer d’image':'Choisir une image')}<input type="file" id="bgFile" accept="image/*" hidden></label>${u?`<button class="btn alt" id="bgDel">${t('Retirer l’image')}</button>`:''}</div>
-${u?`<div class="field" style="margin-top:16px;max-width:420px"><label>${t('Assombrir l’image (pour garder le texte lisible)')} <output id="bgv">${d}%</output></label><input type="range" id="bgDim" min="0" max="90" value="${d}"></div>`:''}
-<p class="muted small">${t('L’image reste sur cet appareil : elle n’est pas envoyée sur le serveur ni synchronisée.')}</p></div>`}
-function bindPerso(){let f=$('#bgFile');if(!f)return;
-  f.onchange=()=>{let file=f.files[0];if(!file)return;let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let k=Math.min(1,1920/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    try{localStorage.setItem(BGK,c.toDataURL('image/jpeg',.82));applyBg();render();msg(t('Arrière-plan appliqué.'))}catch{msg(t('Image trop lourde : essaie une image plus petite.'),true)}};img.onerror=()=>msg(t('Ce fichier n’est pas une image lisible.'),true);img.src=url};
-  if($('#bgDel'))$('#bgDel').onclick=()=>{localStorage.removeItem(BGK);applyBg();render()};
+function perso(){let l=bgList(),d=localStorage.getItem(BGD)??55,rot=localStorage.getItem(BGR)!=='0';return `<div class="head"><div><h2>${t('Personnalisation')}</h2><p>${t('Choisis tes images d’arrière-plan. Le bandeau du haut et le menu restent inchangés.')}</p></div></div>
+<div class="card"><h2>${t('Images d’arrière-plan')}</h2>${l.length?`<div class="bggrid">${l.map((u,i)=>`<div class="bgth${u===bgCur?' on':''}" style="background-image:url(${u})" data-bgshow="${i}" title="${t('Afficher maintenant')}"><button class="btn alt sm" data-bgdel="${i}" title="${t('Retirer')}">✕</button></div>`).join('')}</div>`:`<p class="muted">${t('Aucune image pour l’instant.')}</p>`}
+<div class="actions"><label class="btn">${t('Ajouter une image')}<input type="file" id="bgAdd" accept="image/*" multiple hidden></label><label class="btn alt">${t('Remplacer toutes les images')}<input type="file" id="bgRep" accept="image/*" multiple hidden></label>${DEFAULT_BGS.length?`<button class="btn alt" id="bgReset">${t('Revenir aux images d’origine')}</button>`:''}</div>
+${l.length>1?`<label class="chk" style="margin-top:14px"><input type="checkbox" id="bgRot"${rot?' checked':''}> ${t('Changer d’image à chaque ouverture')}</label>`:''}
+${l.length?`<div class="field" style="margin-top:14px;max-width:420px"><label>${t('Assombrir l’image (pour garder le texte lisible)')} <output id="bgv">${d}%</output></label><input type="range" id="bgDim" min="0" max="90" value="${d}"></div>`:''}
+<p class="muted small">${t('Tes images restent sur cet appareil : elles ne sont pas envoyées sur le serveur ni synchronisées.')}</p></div>`}
+function readImg(file){return new Promise((ok,ko)=>{let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let k=Math.min(1,1920/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};img.onerror=()=>ko();img.src=url})}
+async function addBgs(files,replace){let l=replace?[]:bgList(),n=0;
+  for(let f of files){try{l.push(await readImg(f));n++}catch{msg(t('Ce fichier n’est pas une image lisible.'),true)}}
+  if(!n)return;try{saveBgs(l)}catch{return msg(t('Plus de place pour les images : retires-en une ou choisis une image plus petite.'),true)}
+  localStorage.setItem(BGI,l.length-1);bgCur=l[l.length-1];applyBg();render();msg(t(replace?'Images remplacées.':'Image ajoutée.'))}
+function bindPerso(){if(!$('#bgAdd'))return;
+  $('#bgAdd').onchange=e=>addBgs([...e.target.files],false);$('#bgRep').onchange=e=>addBgs([...e.target.files],true);
+  document.querySelectorAll('[data-bgdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();let l=bgList(),u=l.splice(+b.dataset.bgdel,1)[0];saveBgs(l);if(u===bgCur)bgCur=l[0]||null;applyBg();render()});
+  document.querySelectorAll('[data-bgshow]').forEach(b=>b.onclick=()=>{let i=+b.dataset.bgshow;localStorage.setItem(BGI,i);bgCur=bgList()[i];applyBg();render()});
+  if($('#bgReset'))$('#bgReset').onclick=()=>{localStorage.removeItem(BGL);localStorage.setItem(BGI,0);bgCur=bgList()[0]||null;applyBg();render()};
+  if($('#bgRot'))$('#bgRot').onchange=e=>localStorage.setItem(BGR,e.target.checked?'1':'0');
   if($('#bgDim'))$('#bgDim').oninput=e=>{localStorage.setItem(BGD,e.target.value);$('#bgv').textContent=e.target.value+'%';applyBg()}}
 function setFam(ch){S.family={...fam(),...ch,...(page==='situation'?{done:true}:{})};delete S.kids;save();render()}
 // Couleur selon le score : rouge (0) → orange → jaune (5) → vert (10).
@@ -165,4 +182,4 @@ $('#menu').onclick=()=>$('#side').classList.toggle('open');
 function shellDate(){$('#date').textContent=new Date().toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}
 const _applyStatic=applyStatic;applyStatic=function(){_applyStatic();shellDate()};
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-setLang(LANG);S=load();applyBg();render();
+setLang(LANG);S=load();pickBg();applyBg();render();
