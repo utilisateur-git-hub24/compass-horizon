@@ -19,7 +19,8 @@ const ERR_TXT=[[/invalid login credentials/i,'invalid_credentials'],[/email not 
 function frErr(j,st){let c=j?.error_code||j?.code,raw=j?.msg||j?.error_description||j?.message||'';
   if(!(typeof c==='string'&&ERR[c])){c=(ERR_TXT.find(([re])=>re.test(raw))||[])[1]}
   if(c&&ERR[c])return ERR[c];if(st===429)return ERR.over_request_rate_limit;
-  return 'Le serveur a refusé la demande (erreur {0}). Réessaie dans un instant.'.replace('{0}',st)}
+  if(j?.code==='42501')return 'Accès refusé à la table de sauvegarde : il manque les droits dans Supabase (lignes « grant » du fichier supabase-setup.sql).';
+  return 'Le serveur a refusé la demande (erreur {0}). Réessaie dans un instant.'.replace('{0}',st)+(raw?' ['+raw+']':'')}
 async function api(path,opt={},auth=true,token){
   let h={apikey:AK,'Content-Type':'application/json',...(opt.headers||{})};
   if(token)h.Authorization='Bearer '+token;else if(auth){await fresh();h.Authorization='Bearer '+meta().access_token}
