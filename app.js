@@ -58,7 +58,7 @@ function kidsCard(pg){let f=fam(),chs=(k,l)=>`<button type="button" class="chip$
 function situation(){return `<div class="head"><div><h2>${t('Ma situation')}</h2><p>${t('Elle adapte les domaines de ton audit de vie. Modifiable à tout moment.')}</p></div></div>${kidsCard(true)}`}
 // Personnalisation : images d'arrière-plan de la zone de contenu (gardées sur cet appareil, hors synchronisation).
 // Fonds par défaut de l'appli (fichiers du dossier bg/), utilisés tant que l'utilisateur n'a pas remplacé la liste.
-const DEFAULT_BGS=[];
+const DEFAULT_BGS=['bg/introspection.jpg'];
 const BGL='ch_bgs',BGD='ch_bg_dim',BGI='ch_bg_i',BGR='ch_bg_rot';
 function bgList(){let l=null;try{l=JSON.parse(localStorage.getItem(BGL)||'null')}catch{}
   if(!l&&localStorage.getItem('ch_bg')){l=[localStorage.getItem('ch_bg')];localStorage.removeItem('ch_bg');saveBgs(l)}
