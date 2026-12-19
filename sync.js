@@ -57,7 +57,7 @@ async function pull(){
     if(r.rev<m.rev){upd({rev:r.rev,dirty:true});busy=false;return push()}
     if(LOCKED){localStorage.setItem(KEY,JSON.stringify(r.blob));upd({rev:r.rev,dirty:false,last:now()});busy=false;status='Récupéré';return render()}
     let u;try{u=await unseal(r.blob,CP)}catch{busy=false;status='Le code de protection est différent sur un autre appareil : utilise le même code partout.';msg(t(status));return refreshCard()}
-    if(m.dirty&&hasLocal()&&!confirm(t('Une version plus récente existe sur un autre appareil.\n\nOK : la charger (ta version actuelle est mise de côté, tu pourras revenir en arrière).\nAnnuler : garder la version de cet appareil et l’envoyer.'))){upd({rev:r.rev});busy=false;return push(true)}
+    if(m.dirty&&hasLocal()&&!(await askConflict())){upd({rev:r.rev});busy=false;return push(true)}
     if(hasLocal()){localStorage.setItem(BAK,localStorage.getItem(KEY)||'');localStorage.setItem(BAKD,now()+' (synchro)')}
     localStorage.setItem(KEY,JSON.stringify(r.blob));CK=u.key;CSALT=u.salt;S={...empty(),...u.obj};
     upd({rev:r.rev,dirty:false,last:now()});status='Récupéré depuis un autre appareil';busy=false;render();msg(t(status))
@@ -97,6 +97,12 @@ async function fromEmailLink(){
   if(h.get('type')==='recovery'||h.get('type')==='invite'){recovery=j;return showRecovery(h.get('type')==='invite')}
   if(h.get('type')==='email_change'&&on()){keepSession(j);status='';refreshCard();return msg(t('Adresse e-mail modifiée : {0}',j.user.email))}
   await afterLogin(j,'Adresse e-mail confirmée, tu es connecté.')}
+// Choix clair quand la version en ligne et celle de cet appareil diffèrent. Renvoie true pour charger la version en ligne.
+function askConflict(){return new Promise(res=>{let o=document.createElement('div');o.id='overlay';
+  o.innerHTML=`<div class="card lock"><h2>⚖ ${t('Deux versions différentes')}</h2><p class="muted">${t('Tes données en ligne ne sont pas les mêmes que celles de cet appareil. Laquelle veux-tu garder ?')}</p>
+  <div class="actions" style="flex-direction:column;align-items:stretch"><button class="btn" id="cfLocal">${t('Garder la version de cet appareil')}</button><small class="muted">${t('À choisir si tes dernières modifications ont été faites ici. Elle remplace la version en ligne.')}</small>
+  <button class="btn alt" id="cfRemote" style="margin-top:10px">${t('Charger la version en ligne')}</button><small class="muted">${t('À choisir si tes dernières modifications ont été faites sur un autre appareil. La version de cet appareil est mise de côté : tu pourras revenir en arrière.')}</small></div></div>`;
+  document.body.appendChild(o);$('#cfLocal').onclick=()=>{o.remove();res(false)};$('#cfRemote').onclick=()=>{o.remove();res(true)}})}
 function showRecovery(invite){
   let o=document.createElement('div');o.id='overlay';o.innerHTML=`<div class="card lock"><h2>${invite?'👋 '+t('Bienvenue ! Choisis ton mot de passe'):'🔑 '+t('Choisis un nouveau mot de passe')}</h2><p class="muted">${esc(t('Pour le compte {0}. Ton code de protection, lui, ne change pas.',recovery.user.email))}</p><form class="fields" id="recF"><input class="sr" type="email" name="email" autocomplete="username" value="${esc(recovery.user.email||'')}" readonly tabindex="-1" aria-hidden="true"><div class="field full"><label>${t('Nouveau mot de passe (8 caractères minimum)')}</label>${pw('rp1','minlength="8" required autocomplete="new-password"')}</div><div class="field full"><label>${t('Confirmer')}</label>${pw('rp2','minlength="8" required autocomplete="new-password"')}</div><div class="field full actions"><button class="btn">${t('Enregistrer')}</button><button type="button" class="btn alt" id="recX">${t('Annuler')}</button></div></form></div>`;
   document.body.appendChild(o);
