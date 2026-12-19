@@ -10,7 +10,7 @@ function setLang(l){LANG=LANGS[l]?l:'fr';localStorage.setItem('ch_lang',LANG);do
 function applyStatic(){document.querySelectorAll('[data-i18n]').forEach(e=>{if(!e.dataset.fr)e.dataset.fr=e.textContent;e.textContent=t(e.dataset.fr)})}
 const I18N={en:{
 // Coquille
-'Mon espace personnel':'My personal space','Accueil':'Home','Audit de vie':'Life audit','Journal personnel':'Personal journal','Quêtes':'Quests','Relations & événements':'Relationships & events','Données & paramètres':'Data & settings','Données stockées sur cet appareil':'Data stored on this device','TON ESPACE PERSONNEL':'YOUR PERSONAL SPACE','Vue d’ensemble':'Overview','Application personnelle':'Personal app',
+'Mon espace personnel':'My personal space','Accueil':'Home','Audit de vie':'Life audit','Journal personnel':'Personal journal','Quêtes & actions':'Quests & actions','Relations & événements':'Relationships & events','Données & paramètres':'Data & settings','Données stockées sur cet appareil':'Data stored on this device','TON ESPACE PERSONNEL':'YOUR PERSONAL SPACE','Vue d’ensemble':'Overview','Application personnelle':'Personal app',
 // Domaines
 'Identité & valeurs':'Identity & values','Couple & relations':'Couple & relationships','Mes filles / parentalité':'My daughters / parenting','Famille & entourage':'Family & circle','Travail & carrière':'Work & career','Argent & patrimoine':'Money & assets','Logement & cadre de vie':'Home & surroundings','Santé & sommeil':'Health & sleep','Habitudes & fonctionnement':'Habits & routines','Loisirs & plaisir':'Leisure & fun','Projets & ambitions':'Projects & ambitions','Spiritualité & vision':'Spirituality & vision','Avenir & trajectoire':'Future & direction','Équilibre global':'Overall balance',
 // Valeurs de listes
