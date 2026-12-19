@@ -9,6 +9,7 @@ android {
         versionCode 1
         versionName '2.1'
     }
-    buildTypes { release { minifyEnabled false } }
+    // Signature : clé de test générée par la machine de construction (aperçu personnel, pas pour un store).
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

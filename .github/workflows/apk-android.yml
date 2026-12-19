@@ -15,12 +15,13 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
-      - name: Construire l'APK (non signé)
+      - name: Construire l'APK (signé avec une clé de test)
         working-directory: android
         run: gradle --no-daemon assembleRelease
       - name: Déposer l'APK dans une publication brouillon (privée)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          f=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          f=android/app/build/outputs/apk/release/app-release.apk
           ls -la "$f"
-          gh release create "apk-${{ github.run_number }}" "$f" --draft --target "${{ github.sha }}" --title "APK test ${{ github.run_number }}" --notes "APK non signé, usage interne."
+          cp "$f" compass-horizon-test.apk
+          gh release create "apk-${{ github.run_number }}" compass-horizon-test.apk --draft --target "${{ github.sha }}" --title "APK test ${{ github.run_number }}" --notes "APK de test signé avec une clé de test, usage personnel."
