@@ -71,12 +71,12 @@ function applyBg(){let L=$('#bgLayer'),u=bgCur,d=+(localStorage.getItem(BGD)??55
   if(!L){L=document.createElement('div');L.id='bgLayer';document.body.prepend(L)}
   document.body.classList.toggle('has-bg',!!u);L.style.backgroundImage=u?`linear-gradient(rgba(11,14,27,${d}),rgba(11,14,27,${d})),url(${u})`:'';
   // Fond d'origine : le menton en bas de l'écran, le haut de la tête visible.
-  L.style.backgroundPosition=DEFAULT_BGS.includes(u)?'center bottom':'center'}
+  L.style.backgroundPosition=DEFAULT_BGS.includes(u)?'center bottom':'center';document.body.style.setProperty('--cardop',(+(localStorage.getItem('ch_card_op')??80))/100)}
 function perso(){let l=bgList(),d=localStorage.getItem(BGD)??55,rot=localStorage.getItem(BGR)!=='0';return `<div class="head"><div><h2>${t('Personnalisation')}</h2><p>${t('Choisis tes images d’arrière-plan. Le bandeau du haut et le menu restent inchangés.')}</p></div></div>
 <div class="card"><h2>${t('Images d’arrière-plan')}</h2>${l.length?`<div class="bggrid">${l.map((u,i)=>`<div class="bgth${u===bgCur?' on':''}" style="background-image:url(${u})" data-bgshow="${i}" title="${t('Afficher maintenant')}"><button class="btn alt sm" data-bgdel="${i}" title="${t('Retirer')}">✕</button></div>`).join('')}</div>`:`<p class="muted">${t('Aucune image pour l’instant.')}</p>`}
 <div class="actions"><label class="btn">${t('Ajouter une image')}<input type="file" id="bgAdd" accept="image/*" multiple hidden></label><label class="btn alt">${t('Remplacer toutes les images')}<input type="file" id="bgRep" accept="image/*" multiple hidden></label>${DEFAULT_BGS.length?`<button class="btn alt" id="bgReset">${t('Revenir aux images d’origine')}</button>`:''}</div>
 ${l.length>1?`<label class="chk" style="margin-top:14px"><input type="checkbox" id="bgRot"${rot?' checked':''}> ${t('Changer d’image à chaque ouverture')}</label>`:''}
-${l.length?`<div class="field" style="margin-top:14px;max-width:420px"><label>${t('Assombrir l’image (pour garder le texte lisible)')} <output id="bgv">${d}%</output></label><input type="range" id="bgDim" min="0" max="90" value="${d}"></div>`:''}
+${l.length?`<div class="field" style="margin-top:14px;max-width:420px"><label>${t('Assombrir l’image (pour garder le texte lisible)')} <output id="bgv">${d}%</output></label><input type="range" id="bgDim" min="0" max="90" value="${d}"></div><div class="field" style="margin-top:14px;max-width:420px"><label>${t('Opacité des cases')} <output id="cov">${localStorage.getItem('ch_card_op')??80}%</output></label><input type="range" id="cardOp" min="20" max="100" value="${localStorage.getItem('ch_card_op')??80}"></div>`:''}
 <p class="muted small">${t('Tes images restent sur cet appareil : elles ne sont pas envoyées sur le serveur ni synchronisées.')}</p></div>`}
 function readImg(file){return new Promise((ok,ko)=>{let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let k=Math.min(1,1920/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};img.onerror=()=>ko();img.src=url})}
 async function addBgs(files,replace){let l=replace?[]:bgList(),n=0;
@@ -89,6 +89,7 @@ function bindPerso(){if(!$('#bgAdd'))return;
   document.querySelectorAll('[data-bgshow]').forEach(b=>b.onclick=()=>{let i=+b.dataset.bgshow;localStorage.setItem(BGI,i);bgCur=bgList()[i];applyBg();render()});
   if($('#bgReset'))$('#bgReset').onclick=()=>{localStorage.removeItem(BGL);localStorage.setItem(BGI,0);bgCur=bgList()[0]||null;applyBg();render()};
   if($('#bgRot'))$('#bgRot').onchange=e=>localStorage.setItem(BGR,e.target.checked?'1':'0');
+  if($('#cardOp'))$('#cardOp').oninput=e=>{localStorage.setItem('ch_card_op',e.target.value);$('#cov').textContent=e.target.value+'%';applyBg()};
   if($('#bgDim'))$('#bgDim').oninput=e=>{localStorage.setItem(BGD,e.target.value);$('#bgv').textContent=e.target.value+'%';applyBg()}}
 function setFam(ch){S.family={...fam(),...ch,...(page==='situation'?{done:true}:{})};delete S.kids;save();render()}
 // Couleur selon le score : rouge (0) → orange → jaune (5) → vert (10).
