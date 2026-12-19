@@ -22,3 +22,6 @@ Hébergez le dossier sur un serveur HTTPS, ouvrez l'adresse dans Chrome puis cho
 
 ## Limites importantes
 Les données restent dans le localStorage du navigateur. Pas de compte, pas de synchronisation PC/mobile et pas de sauvegarde serveur. Le chiffrement n'est actif que si la protection par code est activée (Données & paramètres) ; il exige http://localhost ou HTTPS. **Un code oublié rend les données irrécupérables.** Exportez régulièrement vos données et évitez d'y mettre des documents très sensibles. Une V2 devra ajouter authentification, base distante, règles d'accès et sauvegardes sécurisées.
+
+## Crédits
+Les petits personnages de la fiche « Ta situation » (dossier `fam/`) viennent de Noto Emoji de Google, sous licence Apache 2.0 (https://github.com/googlefonts/noto-emoji).

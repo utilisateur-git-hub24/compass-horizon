@@ -10,3 +10,5 @@
 #toast.err{background:#4a2330;border-color:#8a4155}.err{color:#ff9b8a;font-size:13px;margin:8px 0 0}.err:empty{display:none}
 .kids{margin-bottom:16px;border-color:#5b4fa8}.kids .actions{margin-top:8px}article .actions{align-items:center}
 .kidrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.kidrow .lbl{min-width:90px;font-size:13px;color:#cbd2e7}.chip{background:#252d49;border:1px solid #414c6b;color:#dfe3f3;border-radius:20px;padding:6px 12px;font-size:13px}.chip.on{background:#6253c6;border-color:#866df1;color:#fff}.count{display:flex;align-items:center;gap:6px;background:#11182a;border:1px solid #303a58;border-radius:10px;padding:4px 8px;font-size:13px}.count b{min-width:16px;text-align:center}.count .btn.sm{padding:3px 9px}.count .btn:disabled{opacity:.4}.chk{font-size:13px;display:flex;gap:5px;align-items:center;color:#cbd2e7}.family{font-size:22px;letter-spacing:2px}
+.family{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;max-width:60%}.fe{width:30px;height:30px}
+.fe.sm{width:18px;height:18px;vertical-align:-4px}
