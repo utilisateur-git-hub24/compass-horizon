@@ -157,7 +157,7 @@ function lockView(){return `<div class="card lock"><div class="lang-mini">${lang
 
 // Sans compte connecté (quand la synchro est configurée), seul l'écran de connexion est accessible.
 function needLogin(){let c=window.CH_CONFIG||{};if(!(c.supabaseUrl&&c.supabaseAnonKey))return false;try{return !JSON.parse(localStorage.getItem('cap360_sync')||'null')?.refresh_token}catch{return true}}
-function gateView(){return `<div class="gate-wrap"><img class="gate-logo" src="logo-512.png" alt="Compass Horizon"><p class="slogan">Connaître aujourd’hui, s’épanouir demain</p><div class="lang-mini">${langCard()}</div>${window.Sync?Sync.card():''}</div>`}
+function gateView(){return `<div class="gate-wrap"><img class="gate-logo" src="logo-512.png" alt="Compass Horizon"><svg class="slogan" viewBox="0 0 640 100" role="img" aria-label="Connaître aujourd’hui, s’épanouir demain"><path id="sloganArc" d="M 10,40 Q 320,85 630,40" fill="none"/><text text-anchor="middle"><textPath href="#sloganArc" startOffset="50%">Connaître aujourd’hui, s’épanouir demain</textPath></text></svg><div class="lang-mini">${langCard()}</div>${window.Sync?Sync.card():''}</div>`}
 function render(){let g=needLogin();document.body.classList.toggle('gate',g);if(g){$('#title').textContent=t('Connexion');$('#app').innerHTML=gateView();if(window.Sync)Sync.bind();bindLang();return}
 $('#title').textContent=title(page);if(LOCKED){$('#app').innerHTML=lockView();bindLock();bindLang();return}let views={home,situation,perso,audit,journal,goals,events,settings};$('#app').innerHTML=views[page]();bind();bindLang()}
 function bindLang(){let l=$('#lang');if(l)l.onchange=()=>{setLang(l.value);render()}}

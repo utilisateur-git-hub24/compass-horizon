@@ -25,7 +25,7 @@ Les données restent dans le localStorage du navigateur. Pas de compte, pas de s
 
 ## Crédits
 Les petits personnages de la fiche « Ta situation » (dossier `fam/`) viennent de Noto Emoji de Google, sous licence Apache 2.0 (https://github.com/googlefonts/noto-emoji).
-Les polices Cinzel et Allison (dossier `fonts/`) sont sous licence SIL Open Font License 1.1.
+Les polices Cinzel et Mrs Saint Delafield (dossier `fonts/`) sont sous licence SIL Open Font License 1.1.
 L'image de fond par défaut `bg/introspection.jpg` a été fournie par le propriétaire de l'appli comme libre de droits.
 
 ## Licence
