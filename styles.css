@@ -38,3 +38,5 @@ header h2#title{font-size:26px;line-height:1.2}@media(max-width:620px){header h2
 /* Police Cinzel Medium 500 partout (licence OFL, fichiers dans fonts/) */
 body,button,input,textarea,select,h1,h2,h3,b,strong,small{font-family:"Cinzel",Georgia,serif;font-weight:500}
 nav button{font-size:14px;white-space:nowrap;padding:12px 10px}.brand small,.privacy,footer{font-size:12px}
+main{background-size:cover;background-position:center;background-attachment:fixed}body.has-bg header{background:#101426}body.has-bg footer{background:#0b0e1bcc}.bgprev{height:180px;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line);margin:10px 0}label.btn{display:inline-block;cursor:pointer}
+body.has-bg .card,body.has-bg .hero{background:rgba(23,29,50,.8);backdrop-filter:blur(4px)}

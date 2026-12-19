@@ -56,6 +56,20 @@ function kidsCard(pg){let f=fam(),chs=(k,l)=>`<button type="button" class="chip$
   <div class="kidrow"><span class="lbl">${t('Enfants')}</span>${ct('girls','Filles','girl')}${ct('boys','Garçons','boy')}<label class="chk"><input type="checkbox" data-flag="soon"${f.soon?' checked':''}> ${t('Un enfant en route')}</label><label class="chk"><input type="checkbox" data-flag="kskip"${f.kskip?' checked':''}> ${t('Je préfère ne pas répondre')}</label></div>
   ${pg?'':`<div class="actions"><button class="btn sm" data-famok>${t('C’est bon')}</button></div>`}</div>`}
 function situation(){return `<div class="head"><div><h2>${t('Ma situation')}</h2><p>${t('Elle adapte les domaines de ton audit de vie. Modifiable à tout moment.')}</p></div></div>${kidsCard(true)}`}
+// Personnalisation : image d'arrière-plan de la zone de contenu (gardée sur cet appareil, hors synchronisation).
+const BGK='ch_bg',BGD='ch_bg_dim';
+function applyBg(){let m=document.querySelector('main'),u=localStorage.getItem(BGK),d=+(localStorage.getItem(BGD)??55)/100;
+  document.body.classList.toggle('has-bg',!!u);m.style.backgroundImage=u?`linear-gradient(rgba(11,14,27,${d}),rgba(11,14,27,${d})),url(${u})`:''}
+function perso(){let u=localStorage.getItem(BGK),d=localStorage.getItem(BGD)??55;return `<div class="head"><div><h2>${t('Personnalisation')}</h2><p>${t('Choisis une image d’arrière-plan. Le bandeau du haut et le menu restent inchangés.')}</p></div></div>
+<div class="card"><h2>${t('Image d’arrière-plan')}</h2>${u?`<div class="bgprev" style="background-image:url(${u})"></div>`:`<p class="muted">${t('Aucune image pour l’instant.')}</p>`}
+<div class="actions"><label class="btn">${t(u?'Changer d’image':'Choisir une image')}<input type="file" id="bgFile" accept="image/*" hidden></label>${u?`<button class="btn alt" id="bgDel">${t('Retirer l’image')}</button>`:''}</div>
+${u?`<div class="field" style="margin-top:16px;max-width:420px"><label>${t('Assombrir l’image (pour garder le texte lisible)')} <output id="bgv">${d}%</output></label><input type="range" id="bgDim" min="0" max="90" value="${d}"></div>`:''}
+<p class="muted small">${t('L’image reste sur cet appareil : elle n’est pas envoyée sur le serveur ni synchronisée.')}</p></div>`}
+function bindPerso(){let f=$('#bgFile');if(!f)return;
+  f.onchange=()=>{let file=f.files[0];if(!file)return;let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let k=Math.min(1,1920/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    try{localStorage.setItem(BGK,c.toDataURL('image/jpeg',.82));applyBg();render();msg(t('Arrière-plan appliqué.'))}catch{msg(t('Image trop lourde : essaie une image plus petite.'),true)}};img.onerror=()=>msg(t('Ce fichier n’est pas une image lisible.'),true);img.src=url};
+  if($('#bgDel'))$('#bgDel').onclick=()=>{localStorage.removeItem(BGK);applyBg();render()};
+  if($('#bgDim'))$('#bgDim').oninput=e=>{localStorage.setItem(BGD,e.target.value);$('#bgv').textContent=e.target.value+'%';applyBg()}}
 function setFam(ch){S.family={...fam(),...ch,...(page==='situation'?{done:true}:{})};delete S.kids;save();render()}
 // Couleur selon le score : rouge (0) → orange → jaune (5) → vert (10).
 function scol(n){return `hsl(${Math.round(n*12)},70%,56%)`}
@@ -67,7 +81,7 @@ function today(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000)
 function overdue(g){return !g.done&&!!g.due&&g.due<today()}
 function goalMeta(g){let p=[t(g.horizon||'')];if(g.domain)p.push(dn(g.domain));if(g.due)p.push(t(overdue(g)?'⚠ en retard depuis le {0}':'avant le {0}',fmtDate(g.due)));return p.filter(Boolean).map(esc).join(' · ')}
 
-const TITLES={home:'Vue d’ensemble',situation:'Ma situation',audit:'Audit de vie',journal:'Journal personnel',goals:'Objectifs & actions',events:'Relations & événements',settings:'Données & paramètres'};
+const TITLES={home:'Vue d’ensemble',situation:'Ma situation',perso:'Personnalisation',audit:'Audit de vie',journal:'Journal personnel',goals:'Objectifs & actions',events:'Relations & événements',settings:'Données & paramètres'};
 function title(p){return t(TITLES[p])}
 function nav(p){page=p;$('#title').textContent=title(p);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('#side').classList.remove('open');render()}
 
@@ -97,7 +111,7 @@ function settings(){let bd=localStorage.getItem(BAKD);return `<div class="grid c
 
 function lockView(){return `<div class="card lock"><div class="lang-mini">${langCard()}</div><h2>${t('🔒 Données protégées')}</h2><p class="muted">${t('Saisis ton code pour ouvrir Compass Horizon.')}</p><form class="fields" id="unlockF"><div class="field full"><label>${t('Code')}</label>${pw('up','required autofocus autocomplete="current-password"')}</div><div class="field full"><button class="btn">${t('Déverrouiller')}</button></div></form><details><summary class="muted">${t('J’ai oublié mon code')}</summary><p class="muted">${t('Le code n’est stocké nulle part : sans lui, les données sont illisibles. Tu peux seulement tout effacer et repartir de zéro, puis réimporter une sauvegarde non chiffrée si tu en as une.')}</p><button class="btn alt sm" id="wipe">${t('Tout effacer')}</button></details></div>`}
 
-function render(){$('#title').textContent=title(page);if(LOCKED){$('#app').innerHTML=lockView();bindLock();bindLang();return}let views={home,situation,audit,journal,goals,events,settings};$('#app').innerHTML=views[page]();bind();bindLang()}
+function render(){$('#title').textContent=title(page);if(LOCKED){$('#app').innerHTML=lockView();bindLock();bindLang();return}let views={home,situation,perso,audit,journal,goals,events,settings};$('#app').innerHTML=views[page]();bind();bindLang()}
 function bindLang(){let l=$('#lang');if(l)l.onchange=()=>{setLang(l.value);render()}}
 function bindLock(){$('#unlockF').onsubmit=async e=>{e.preventDefault();let b=e.target.querySelector('button.btn');b.disabled=true;b.textContent=t('Vérification…');try{await unlock($('#up').value);render();msg(t('Déverrouillé.'))}catch{b.disabled=false;b.textContent=t('Déverrouiller');$('#up').value='';msg(t('Code incorrect.'))}};$('#wipe').onclick=()=>{if(confirm(t('Effacer définitivement toutes les données de ce navigateur ?'))&&confirm(t('Vraiment ? Cette action est irréversible.'))){[KEY,BAK,BAKD,'cap360_sync'].forEach(k=>localStorage.removeItem(k));CK=null;LOCKED=false;S=empty();render()}}}
 
@@ -114,6 +128,7 @@ function eventForm(e){e=e||{};form(t(e.id?'Modifier l’événement':'Nouvel év
 function bind(){
 if(window.Sync)Sync.bind();
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));
+bindPerso();
 document.querySelectorAll('[data-toggle]').forEach(b=>b.onchange=()=>{let g=find('goals',b.dataset.toggle);if(g)g.done=b.checked;save();render()});
 document.querySelectorAll('[data-domain]').forEach(b=>b.onclick=()=>domainForm(+b.dataset.domain));
 document.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>setFam({sex:fam().sex===b.dataset.sex?undefined:b.dataset.sex}));
@@ -150,4 +165,4 @@ $('#menu').onclick=()=>$('#side').classList.toggle('open');
 function shellDate(){$('#date').textContent=new Date().toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}
 const _applyStatic=applyStatic;applyStatic=function(){_applyStatic();shellDate()};
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-setLang(LANG);S=load();render();
+setLang(LANG);S=load();applyBg();render();
