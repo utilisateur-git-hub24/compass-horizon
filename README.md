@@ -27,3 +27,6 @@ Les données restent dans le localStorage du navigateur. Pas de compte, pas de s
 Les petits personnages de la fiche « Ta situation » (dossier `fam/`) viennent de Noto Emoji de Google, sous licence Apache 2.0 (https://github.com/googlefonts/noto-emoji).
 La police Cinzel (dossier `fonts/`) est sous licence SIL Open Font License 1.1.
 L'image de fond par défaut `bg/introspection.jpg` a été fournie par le propriétaire de l'appli comme libre de droits.
+
+## Licence
+© 2026 Compass Horizon – Tous droits réservés. Voir le fichier [LICENSE](LICENSE) : le dépôt est public pour consultation seulement, aucune réutilisation sans autorisation écrite.
