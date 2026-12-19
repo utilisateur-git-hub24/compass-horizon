@@ -24,7 +24,7 @@ async function enableLock(pass){CP=pass;CSALT=crypto.getRandomValues(new Uint8Ar
 async function unlock(pass){let r=await unseal(readRaw(),pass);CK=r.key;CSALT=r.salt;CP=pass;S={...empty(),...r.obj};LOCKED=false;if(window.Sync)await Sync.pull()}
 function lockNow(){CK=null;CSALT=null;CP=null;S=empty();LOCKED=true;render()}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function msg(t){let x=$('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2200)}
+let toastT;function msg(t,err){let x=$('#toast');x.textContent=t;x.classList.toggle('err',!!err);x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),Math.min(12000,Math.max(err?6000:3500,t.length*75)))}
 
 // Un domaine est « évalué » dès qu'une note a été enregistrée, même 0/10.
 function rated(d){let x=S.domains[d];return !!x&&x.score!==undefined&&x.score!==null&&x.score!==''}

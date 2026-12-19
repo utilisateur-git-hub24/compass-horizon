@@ -13,11 +13,19 @@ const on=()=>configured()&&!!meta()?.refresh_token;
 const hasLocal=()=>S.journal.length+S.goals.length+S.events.length+Object.keys(S.domains).length>0;
 const appUrl=()=>location.origin+location.pathname;
 
+// Messages d'erreur du serveur, traduits en français (puis en anglais via t()).
+const ERR={invalid_credentials:'E-mail ou mot de passe incorrect.',invalid_grant:'E-mail ou mot de passe incorrect.',email_not_confirmed:'Ton adresse e-mail n’est pas encore confirmée : clique sur le lien reçu par e-mail (pense à regarder dans les courriers indésirables).',user_already_exists:'Un compte existe déjà avec cette adresse : utilise « Se connecter ».',email_exists:'Un compte existe déjà avec cette adresse : utilise « Se connecter ».',weak_password:'Mot de passe trop faible : 8 caractères minimum.',same_password:'Le nouveau mot de passe doit être différent de l’ancien.',email_address_invalid:'Adresse e-mail invalide.',validation_failed:'Adresse e-mail ou mot de passe invalide.',over_email_send_rate_limit:'Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.',over_request_rate_limit:'Trop de tentatives : patiente quelques minutes puis réessaie.',signup_disabled:'Les inscriptions sont fermées pour le moment.',user_banned:'Ce compte est bloqué.',otp_expired:'Le lien a expiré ou a déjà servi : redemande « Mot de passe oublié ».',session_not_found:'Ta session a expiré : reconnecte-toi.',refresh_token_not_found:'Ta session a expiré : reconnecte-toi.'};
+const ERR_TXT=[[/invalid login credentials/i,'invalid_credentials'],[/email not confirmed/i,'email_not_confirmed'],[/already registered|already exists/i,'user_already_exists'],[/password should be|weak/i,'weak_password'],[/rate limit/i,'over_request_rate_limit'],[/invalid.*email|email.*invalid/i,'email_address_invalid'],[/refresh token/i,'refresh_token_not_found']];
+function frErr(j,st){let c=j?.error_code||j?.code,raw=j?.msg||j?.error_description||j?.message||'';
+  if(!(typeof c==='string'&&ERR[c])){c=(ERR_TXT.find(([re])=>re.test(raw))||[])[1]}
+  if(c&&ERR[c])return ERR[c];if(st===429)return ERR.over_request_rate_limit;
+  return 'Le serveur a refusé la demande (erreur {0}). Réessaie dans un instant.'.replace('{0}',st)}
 async function api(path,opt={},auth=true,token){
   let h={apikey:AK,'Content-Type':'application/json',...(opt.headers||{})};
   if(token)h.Authorization='Bearer '+token;else if(auth){await fresh();h.Authorization='Bearer '+meta().access_token}
-  let r=await fetch(URL_+path,{...opt,headers:h}),tx=await r.text(),j=null;try{j=tx?JSON.parse(tx):null}catch{}
-  if(!r.ok){let e=new Error(j?.msg||j?.error_description||j?.message||('Erreur '+r.status));e.status=r.status;throw e}
+  let r;try{r=await fetch(URL_+path,{...opt,headers:h})}catch{throw Object.assign(new Error('Pas de connexion au serveur : vérifie ta connexion Internet.'),{status:0})}
+  let tx=await r.text(),j=null;try{j=tx?JSON.parse(tx):null}catch{}
+  if(!r.ok){let e=new Error(frErr(j,r.status));e.status=r.status;e.code=j?.error_code||j?.code;throw e}
   return j}
 function keepSession(j){let m=meta()||{};setMeta({...m,email:j.user?.email||m.email,user_id:j.user?.id||m.user_id,access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((+j.expires_in||3600)-60)*1000,rev:m.rev||0,dirty:m.dirty||false})}
 async function fresh(){let m=meta();if(m&&m.expires_at>Date.now())return;let j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:m.refresh_token})},false);keepSession(j)}
@@ -35,7 +43,7 @@ async function push(force){
     else r=await api(`/rest/v1/vaults?user_id=eq.${m.user_id}&rev=eq.${m.rev}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({blob,rev:m.rev+1,updated_at:new Date().toISOString()})});
     if(r&&r.length){upd({rev:r[0].rev,dirty:false,last:now()});status='À jour'}
     else{busy=false;return pull()} // un autre appareil a écrit entre-temps
-  }catch(e){status=navigator.onLine?t('Échec : {0}',e.message):'Hors ligne : envoi au retour du réseau'}
+  }catch(e){status=navigator.onLine?t('Échec : {0}',t(e.message)):'Hors ligne : envoi au retour du réseau'}
   busy=false;refreshCard()}
 
 // Récupère la version du serveur (appelé au déverrouillage, puis à la demande).
@@ -52,7 +60,7 @@ async function pull(){
     if(hasLocal()){localStorage.setItem(BAK,localStorage.getItem(KEY)||'');localStorage.setItem(BAKD,now()+' (synchro)')}
     localStorage.setItem(KEY,JSON.stringify(r.blob));CK=u.key;CSALT=u.salt;S={...empty(),...u.obj};
     upd({rev:r.rev,dirty:false,last:now()});status='Récupéré depuis un autre appareil';busy=false;render();msg(t(status))
-  }catch(e){busy=false;status=navigator.onLine?t('Échec : {0}',e.message):'Hors ligne';refreshCard()}}
+  }catch(e){busy=false;status=navigator.onLine?t('Échec : {0}',t(e.message)):'Hors ligne';refreshCard()}}
 
 // Étapes communes après une connexion (mot de passe, lien de confirmation ou de réinitialisation).
 async function afterLogin(j,okMsg){
@@ -69,7 +77,7 @@ async function login(email,password,signup){
 async function logout(){try{await api('/auth/v1/logout',{method:'POST'})}catch{}setMeta(null);status='';render();msg(t('Déconnecté. Tes données restent sur cet appareil.'))}
 async function forgot(email){
   if(!email)return msg(t('Saisis d’abord ton e-mail.'));
-  try{await api('/auth/v1/recover?redirect_to='+encodeURIComponent(appUrl()),{method:'POST',body:JSON.stringify({email})},false)}catch(e){if(e.status===429)return msg(t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'));return msg(t('Échec : {0}',e.message))}
+  try{await api('/auth/v1/recover?redirect_to='+encodeURIComponent(appUrl()),{method:'POST',body:JSON.stringify({email})},false)}catch(e){if(e.status===429)return msg(t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'));return msg(t('Échec : {0}',t(e.message)))}
   msg(t('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé.'))}
 
 async function changeEmail(email){
@@ -94,19 +102,19 @@ function showRecovery(invite){
   $('#recX').onclick=()=>{o.remove();recovery=null};
   $('#recF').onsubmit=async e=>{e.preventDefault();if($('#rp1').value!==$('#rp2').value)return msg(t('Les deux mots de passe ne correspondent pas.'));
     try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('#rp1').value})},false,recovery.access_token);o.remove();let j=recovery;recovery=null;await afterLogin(j,invite?'Bienvenue ! Ton compte est prêt.':'Mot de passe modifié, tu es connecté.')}
-    catch(x){msg(t('Échec : {0}',x.message))}}}
+    catch(x){msg(t('Échec : {0}',t(x.message)))}}}
 
 function card(){
   if(!configured())return `<div class="card"><h2>${t('Compte & synchronisation')}</h2><p class="muted">${t('Pas encore configurée : renseigne l’adresse et la clé de ton projet Supabase dans config.js.')}</p></div>`;
   let m=meta(),st=status?`<p class="muted small">${esc(t(status))}</p>`:'';
-  if(!on())return `<div class="card"><h2>${t('Compte & synchronisation')}</h2><p class="muted">${t('Retrouve tes données sur PC et téléphone. Elles sont envoyées chiffrées par ton code de protection : le serveur ne peut pas les lire. Utilise le même code sur tous tes appareils.')}</p><form class="fields" id="syncF"><div class="field full"><label>${t('E-mail du compte')}</label><input id="se" type="email" required autocomplete="username"></div><div class="field full"><label>${t('Mot de passe du compte (différent de ton code de protection)')}</label>${pw('sp','minlength="8" required autocomplete="current-password"')}</div><div class="field full actions"><button class="btn" data-mode="in">${t('Se connecter')}</button><button class="btn alt" data-mode="up">${t('Créer un compte')}</button></div></form><p class="small"><a href="#" id="forgot">${t('Mot de passe oublié ?')}</a></p>${st}</div>`;
+  if(!on())return `<div class="card"><h2>${t('Compte & synchronisation')}</h2><p class="muted">${t('Retrouve tes données sur PC et téléphone. Elles sont envoyées chiffrées par ton code de protection : le serveur ne peut pas les lire. Utilise le même code sur tous tes appareils.')}</p><form class="fields" id="syncF"><div class="field full"><label>${t('E-mail du compte')}</label><input id="se" type="email" required autocomplete="username"></div><div class="field full"><label>${t('Mot de passe du compte (différent de ton code de protection)')}</label>${pw('sp','minlength="8" required autocomplete="current-password"')}</div><div class="field full actions"><button class="btn" data-mode="in">${t('Se connecter')}</button><button class="btn alt" data-mode="up">${t('Créer un compte')}</button></div></form><p class="err" id="syncErr" role="alert"></p><p class="small"><a href="#" id="forgot">${t('Mot de passe oublié ?')}</a></p>${st}</div>`;
   return `<div class="card" id="syncCard"><h2>${t('Compte & synchronisation ☁')}</h2><p class="muted">${esc(t('Connecté : {0}',m.email))}<br>${esc(t('Dernière synchro : {0}',m.last||t('jamais')))}${m.dirty?t(' · modifications en attente'):''}</p>${st}<div class="actions"><button class="btn" id="syncNow"${CK?'':' disabled'}>${t('⟳ Synchroniser maintenant')}</button><button class="btn alt" id="syncOut">${t('Se déconnecter')}</button></div><details class="more"><summary>${t('Changer d’adresse e-mail')}</summary><form class="fields" id="mailF"><div class="field full"><label>${t('Nouvelle adresse e-mail')}</label><input id="ne" type="email" required autocomplete="email"></div><div class="field full"><button class="btn alt">${t('Envoyer le lien de confirmation')}</button></div></form><p class="muted small">${t('Tes données et ton code de protection ne changent pas.')}</p></details></div>`}
 function refreshCard(){if(page==='settings'&&!LOCKED)render()}
 function bind(){
-  let f=$('#syncF');if(f){let mode='in';f.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode=b.dataset.mode);f.onsubmit=async e=>{e.preventDefault();try{await login($('#se').value.trim(),$('#sp').value,mode==='up')}catch(x){msg(x.status===429?t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'):t('Connexion impossible : {0}',x.message))}}}
+  let f=$('#syncF');if(f){let mode='in';f.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode=b.dataset.mode);f.onsubmit=async e=>{e.preventDefault();let er=$('#syncErr');er.textContent='';try{await login($('#se').value.trim(),$('#sp').value,mode==='up')}catch(x){let m=x.status===429&&mode==='up'?t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'):t(x.message);if($('#syncErr'))$('#syncErr').textContent=m;msg(m,true)}}}
   if($('#forgot'))$('#forgot').onclick=e=>{e.preventDefault();forgot($('#se').value.trim())};
   if($('#syncNow'))$('#syncNow').onclick=()=>pull();
-  if($('#mailF'))$('#mailF').onsubmit=async e=>{e.preventDefault();let v=$('#ne').value.trim();if(v.toLowerCase()===(meta()?.email||'').toLowerCase())return msg(t('C’est déjà ton adresse actuelle.'));try{await changeEmail(v)}catch(x){msg(x.status===429?t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'):t('Échec : {0}',x.message))}};
+  if($('#mailF'))$('#mailF').onsubmit=async e=>{e.preventDefault();let v=$('#ne').value.trim();if(v.toLowerCase()===(meta()?.email||'').toLowerCase())return msg(t('C’est déjà ton adresse actuelle.'));try{await changeEmail(v)}catch(x){msg(x.status===429?t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'):t('Échec : {0}',t(x.message)))}};
   if($('#syncOut'))$('#syncOut').onclick=()=>{if(confirm(t('Se déconnecter ? Les données restent sur cet appareil.')))logout()}}
 
 addEventListener('online',()=>{if(on()&&!LOCKED)push()});
