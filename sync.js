@@ -116,7 +116,9 @@ function bind(){
   if($('#forgot'))$('#forgot').onclick=e=>{e.preventDefault();forgot($('#se').value.trim())};
   if($('#syncNow'))$('#syncNow').onclick=()=>pull();
   if($('#mailF'))$('#mailF').onsubmit=async e=>{e.preventDefault();let v=$('#ne').value.trim();if(v.toLowerCase()===(meta()?.email||'').toLowerCase())return msg(t('C’est déjà ton adresse actuelle.'));try{await changeEmail(v)}catch(x){msg(x.status===429?t('Trop d’e-mails envoyés : le service gratuit limite les envois. Réessaie dans une heure.'):t('Échec : {0}',t(x.message)))}};
-  if($('#syncOut'))$('#syncOut').onclick=()=>{if(confirm(t('Se déconnecter ? Les données restent sur cet appareil.')))logout()}}
+  // Confirmation demandée seulement s'il reste des modifications non sauvegardées en ligne.
+  if($('#syncOut'))$('#syncOut').onclick=()=>{let m=meta()||{},unsaved=m.dirty||(!m.last&&hasLocal());
+    if(!unsaved||confirm(t('Tes dernières modifications ne sont pas encore sauvegardées en ligne. Si tu te déconnectes maintenant, elles restent sur cet appareil mais n’iront pas sur tes autres appareils.\n\nOK : me déconnecter quand même.\nAnnuler : rester connecté (puis clique sur « Synchroniser maintenant »).')))logout()}}
 
 addEventListener('online',()=>{if(on()&&!LOCKED)push()});
 window.Sync={on,onSaved,pull,push,card,bind};
