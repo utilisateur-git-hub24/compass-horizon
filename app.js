@@ -71,7 +71,11 @@ function applyBg(){let L=$('#bgLayer'),u=bgCur,d=+(localStorage.getItem(BGD)??55
   if(!L){L=document.createElement('div');L.id='bgLayer';document.body.prepend(L)}
   document.body.classList.toggle('has-bg',!!u);L.style.backgroundImage=u?`linear-gradient(rgba(11,14,27,${d}),rgba(11,14,27,${d})),url(${u})`:'';
   // Fond d'origine : le menton en bas de l'écran, le haut de la tête visible.
-  L.style.backgroundPosition=DEFAULT_BGS.includes(u)?'center bottom':'center';document.body.style.setProperty('--cardop',(+(localStorage.getItem('ch_card_op')??80))/100)}
+  // Sur téléphone (écran en hauteur), le fond d'origine utilise une version recadrée sur la tête, calée en bas.
+  let def=DEFAULT_BGS.includes(u),mob=matchMedia('(max-width:620px)').matches;
+  if(u&&def&&mob)L.style.backgroundImage=`linear-gradient(rgba(11,14,27,${d}),rgba(11,14,27,${d})),url(${u.replace('.jpg','-portrait.jpg')})`;
+  L.style.backgroundSize=def&&mob?'cover,100% auto':'cover';L.style.backgroundColor=def&&mob?'#e3e4e3':'';
+  L.style.backgroundPosition=def?'center bottom':'center';document.body.style.setProperty('--cardop',(+(localStorage.getItem('ch_card_op')??80))/100)}
 function perso(){let l=bgList(),d=localStorage.getItem(BGD)??55,rot=localStorage.getItem(BGR)!=='0';return `<div class="head"><div><h2>${t('Personnalisation')}</h2><p>${t('Choisis tes images d’arrière-plan. Le bandeau du haut et le menu restent inchangés.')}</p></div></div>
 <div class="card"><h2>${t('Images d’arrière-plan')}</h2>${l.length?`<div class="bggrid">${l.map((u,i)=>`<div class="bgth${u===bgCur?' on':''}" style="background-image:url(${u})" data-bgshow="${i}" title="${t('Afficher maintenant')}"><button class="btn alt sm" data-bgdel="${i}" title="${t('Retirer')}">✕</button></div>`).join('')}</div>`:`<p class="muted">${t('Aucune image pour l’instant.')}</p>`}
 <div class="actions"><label class="btn">${t('Ajouter une image')}<input type="file" id="bgAdd" accept="image/*" multiple hidden></label><label class="btn alt">${t('Remplacer toutes les images')}<input type="file" id="bgRep" accept="image/*" multiple hidden></label>${DEFAULT_BGS.length?`<button class="btn alt" id="bgReset">${t('Revenir aux images d’origine')}</button>`:''}</div>
@@ -195,4 +199,4 @@ $('#menu').onclick=()=>$('#side').classList.toggle('open');
 function shellDate(){$('#date').textContent=new Date().toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})}
 const _applyStatic=applyStatic;applyStatic=function(){_applyStatic();shellDate()};
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-setLang(LANG);S=load();pickBg();applyBg();render();
+setLang(LANG);S=load();pickBg();applyBg();render();matchMedia('(max-width:620px)').addEventListener('change',applyBg);
