@@ -46,3 +46,5 @@ body.has-bg .card,body.has-bg .hero{background:rgba(23,29,50,var(--cardop,.8));b
 @media(min-width:621px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}}
 @media(max-width:620px){.radar .head{flex-direction:column;align-items:flex-start}}
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+body.gate aside,body.gate #menu,body.gate footer,body.gate header #date{display:none}.gate-wrap{max-width:540px;margin:20px auto;text-align:center}.gate-wrap .card{text-align:left}.gate-logo{width:170px;margin-bottom:8px}.gate-wrap .lang-mini{margin-bottom:12px}
+body.gate #bgLayer{left:0}

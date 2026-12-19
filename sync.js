@@ -65,6 +65,11 @@ async function pull(){
 
 // Étapes communes après une connexion (mot de passe, lien de confirmation ou de réinitialisation).
 async function afterLogin(j,okMsg){
+  // Données d'un autre compte sur cet appareil : on les met de côté au lieu de les mélanger.
+  let owner=localStorage.getItem('ch_owner'),uid=j.user?.id;
+  if(owner&&uid&&owner!==uid&&localStorage.getItem(KEY)){localStorage.setItem(KEY+'_compte_'+owner,localStorage.getItem(KEY));localStorage.removeItem(KEY);CK=null;CSALT=null;CP=null;LOCKED=false;S=empty()}
+  if(uid)localStorage.setItem('ch_owner',uid);
+  if(owner&&uid&&owner!==uid&&localStorage.getItem(KEY+'_compte_'+uid)&&!localStorage.getItem(KEY)){localStorage.setItem(KEY,localStorage.getItem(KEY+'_compte_'+uid));localStorage.removeItem(KEY+'_compte_'+uid);S=load()}
   setMeta(null);keepSession(j);upd({dirty:hasLocal()});
   if(!CK){
     let r=await remote();
@@ -128,6 +133,6 @@ function bind(){
 
 addEventListener('online',()=>{if(on()&&!LOCKED)push()});
 window.Sync={on,onSaved,pull,push,card,bind};
-fromEmailLink();addEventListener('hashchange',fromEmailLink);
+render();fromEmailLink();addEventListener('hashchange',fromEmailLink);
 if(on()&&!LOCKED&&CK)pull();
 })();
