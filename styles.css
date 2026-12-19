@@ -45,3 +45,4 @@ body.has-bg .card,body.has-bg .hero{background:rgba(23,29,50,var(--cardop,.8));b
 .radar svg{width:100%;max-width:620px;display:block;margin:0 auto}.rg{fill:none;stroke:#303956}.ra{stroke:#2a3150}.rs{fill:rgba(65,105,225,.45);stroke:#4169e1;stroke-width:2}.ri{fill:none;stroke:#ffffff;stroke-width:2;stroke-dasharray:6 5}.rl{fill:#f5d04c;font-size:13px;font-family:Cinzel,serif}.rleg{display:flex;gap:14px;font-size:12px;color:var(--muted)}.rleg i{display:inline-block;width:18px;height:0;margin-right:6px;vertical-align:middle}.rleg .ls{border-top:8px solid #4169e1}.rleg .li{border-top:2px dashed #fff}.radar{margin-bottom:18px}
 @media(min-width:621px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}}
 @media(max-width:620px){.radar .head{flex-direction:column;align-items:flex-start}}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
