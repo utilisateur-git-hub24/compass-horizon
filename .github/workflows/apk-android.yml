@@ -24,4 +24,7 @@ jobs:
           f=android/app/build/outputs/apk/release/app-release.apk
           ls -la "$f"
           cp "$f" compass-horizon-test.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs -v compass-horizon-test.apk | head -8
+          $BT/aapt dump badging compass-horizon-test.apk | grep -E "package|application-label|launchable|sdkVersion|targetSdk"
           gh release create "apk-${{ github.run_number }}" compass-horizon-test.apk --draft --target "${{ github.sha }}" --title "APK test ${{ github.run_number }}" --notes "APK de test signé avec une clé de test, usage personnel."
