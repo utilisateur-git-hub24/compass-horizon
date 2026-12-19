@@ -8,3 +8,4 @@
 .more{margin-top:14px}.more summary{cursor:pointer;color:var(--cyan);font-size:13px}.more form{margin-top:10px}
 .brand b{display:flex;align-items:center;gap:8px}.brand .emb{width:50px;height:50px;flex-shrink:0}.brand .btxt{height:40px;width:auto;max-width:150px;object-fit:contain}.brand small{display:block;margin-top:6px}
 #toast.err{background:#4a2330;border-color:#8a4155}.err{color:#ff9b8a;font-size:13px;margin:8px 0 0}.err:empty{display:none}
+.kids{margin-bottom:16px;border-color:#5b4fa8}.kids .actions{margin-top:8px}article .actions{align-items:center}
