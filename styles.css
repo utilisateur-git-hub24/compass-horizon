@@ -13,3 +13,4 @@
 .family{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;max-width:60%}.fe{width:30px;height:30px}
 .fe.sm{width:18px;height:18px;vertical-align:-4px}
 .fe.pt{cursor:pointer;border-radius:50%}.fe.pt:hover{outline:2px solid #866df1}
+.brand .sanct{font-style:italic}
