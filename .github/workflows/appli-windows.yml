@@ -14,6 +14,19 @@ jobs:
       - name: Construire l'appli
         working-directory: windows
         run: dotnet publish CompassHorizon.csproj -c Release -o publie
+      - name: Essai de lancement (capture d'écran après 25 s)
+        working-directory: windows
+        shell: pwsh
+        run: |
+          $p = Start-Process publie\CompassHorizon.exe -PassThru
+          Start-Sleep -Seconds 25
+          if ($p.HasExited) { throw "L'appli s'est fermée (code $($p.ExitCode))" }
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($img); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $img.Save("$PWD\essai-lancement.png")
+          Stop-Process -Id $p.Id
       - name: Construire l'installateur
         working-directory: windows
         shell: pwsh
@@ -27,4 +40,4 @@ jobs:
       - name: Déposer l'installateur dans une publication brouillon (privée)
         env: { GH_TOKEN: '${{ github.token }}' }
         shell: bash
-        run: gh release create "windows-${{ github.run_number }}" windows/sortie/Compass-Horizon-Installation.exe --draft --target "${{ github.sha }}" --title "Windows test ${{ github.run_number }}" --notes "Installateur Windows de test, non signé, usage personnel."
+        run: gh release create "windows-${{ github.run_number }}" windows/sortie/Compass-Horizon-Installation.exe windows/essai-lancement.png --draft --target "${{ github.sha }}" --title "Windows test ${{ github.run_number }}" --notes "Installateur Windows de test, non signé, usage personnel."

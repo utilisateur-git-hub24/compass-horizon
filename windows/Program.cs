@@ -22,7 +22,7 @@ namespace CompassHorizon
 
     class Fenetre : Form
     {
-        const string Site = "https://utilisateur-git-hub24.github.io/compass-horizon/";
+        const string Adresse = "https://utilisateur-git-hub24.github.io/compass-horizon/";
         const string Hote = "utilisateur-git-hub24.github.io";
         readonly WebView2 vue = new WebView2();
 
@@ -72,7 +72,7 @@ namespace CompassHorizon
                 e.Handled = true;
                 if (Interne(e.Uri)) w.Navigate(e.Uri); else Ouvrir(e.Uri);
             };
-            w.Navigate(Site);
+            w.Navigate(Adresse);
         }
 
         static bool Interne(string adresse)
