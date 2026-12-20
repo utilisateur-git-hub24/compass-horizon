@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CompassHorizon</AssemblyName>
+    <RootNamespace>CompassHorizon</RootNamespace>
+    <ApplicationIcon>compass.ico</ApplicationIcon>
+    <Version>2.1.0</Version>
+    <Product>Compass Horizon</Product>
+    <Company>Compass Horizon</Company>
+    <Copyright>© 2026 Compass Horizon. Tous droits réservés.</Copyright>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <EmbeddedResource Include="compass.ico" />
+  </ItemGroup>
+</Project>

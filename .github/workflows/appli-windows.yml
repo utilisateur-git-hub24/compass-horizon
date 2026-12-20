@@ -1,0 +1,30 @@
+name: Appli Windows
+on:
+  push:
+    branches: [claude/project-thread-dbmiy8]
+    paths: ['windows/**', '.github/workflows/appli-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'appli
+        working-directory: windows
+        run: dotnet publish CompassHorizon.csproj -c Release -o publie
+      - name: Construire l'installateur
+        working-directory: windows
+        shell: pwsh
+        run: |
+          Get-ChildItem publie
+          $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc installateur.iss
+          Get-ChildItem sortie
+      - name: Déposer l'installateur dans une publication brouillon (privée)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        shell: bash
+        run: gh release create "windows-${{ github.run_number }}" windows/sortie/Compass-Horizon-Installation.exe --draft --target "${{ github.sha }}" --title "Windows test ${{ github.run_number }}" --notes "Installateur Windows de test, non signé, usage personnel."
